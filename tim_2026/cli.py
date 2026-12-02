@@ -60,10 +60,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="Max gradient norm for clipping (0 disables clipping)",
     )
 
-    # --- Backbone selection. Not passing this keeps ModelConfig's own
-    # default (currently "vision_mamba") -- pass explicitly to be sure which
-    # architecture a given run actually used, especially now that a 3rd
-    # backbone (mambavision_nvidia) is available.
     parser.add_argument(
         "--backbone",
         choices=sorted(SUPPORTED_BACKBONES),
@@ -83,19 +79,6 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=None,
         help="Override ModelConfig's default hidden_dim",
-    )
-    parser.add_argument(
-        "--mambavision-model-name",
-        "--mambavision_model_name",
-        default=None,
-        help="HuggingFace model id for backbone=mambavision_nvidia "
-             "(e.g. nvidia/MambaVision-T-1K)",
-    )
-    parser.add_argument(
-        "--no-freeze-mambavision-backbone",
-        action="store_true",
-        help="Fine-tune the entire pretrained MambaVision backbone instead "
-             "of freezing everything but the last stage (default: frozen)",
     )
 
     parser.add_argument("--seed", type=int, default=42)
@@ -135,10 +118,6 @@ def config_from_args(args: argparse.Namespace) -> ExperimentConfig:
         model.image_size = args.image_size
     if args.hidden_dim is not None:
         model.hidden_dim = args.hidden_dim
-    if args.mambavision_model_name is not None:
-        model.mambavision_model_name = args.mambavision_model_name
-    if args.no_freeze_mambavision_backbone:
-        model.mambavision_freeze_early_stages = False
 
     samples_name = f"{args.training_samples}samples" if args.training_samples else "allsamples"
     default_name = args.variant or "pect"
